@@ -4,128 +4,304 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Background = Color(0xFFF7F9F5)
-private val CardColor = Color(0xFFFFFFFF)
-private val Blue = Color(0xFF138653)
-private val Gold = Color(0xFF138653)
+private val Green = Color(0xFF138653)
+private val LightBackground = Color(0xFFF7F9F5)
 
-data class ChatMessage(val user: String, val message: String)
+data class ChatMessage(
+    val sender: String,
+    val message: String,
+    val time: String
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { GlobalChatApp() }
+        setContent {
+            GlobalChatApp()
+        }
     }
 }
 
 @Composable
 fun GlobalChatApp() {
-    var message by remember { mutableStateOf("") }
+    var selectedTab by remember { mutableStateOf("chat") }
+    var selectedLanguage by remember { mutableStateOf("Türkçe") }
+    var selectedTheme by remember { mutableStateOf("Yeşil + Beyaz") }
+    var profileName by remember { mutableStateOf("GLOBAL CHAT Kullanıcısı") }
+    var profileRole by remember { mutableStateOf("Kullanıcı") }
+    var messageText by remember { mutableStateOf("") }
+
     val messages = remember {
         mutableStateListOf(
-            ChatMessage("Merjen", "Herkese merhaba!"),
-            ChatMessage("WildWolf_836", "Selam 👋"),
-            ChatMessage("BraveTiger_17", "Merhaba arkadaşlar"),
-            ChatMessage("Global Admin", "GLOBAL CHAT'e hoş geldiniz!")
+            ChatMessage("Admin", "GLOBAL CHAT'e hoş geldiniz!", "12:00"),
+            ChatMessage("Ali", "Merhaba arkadaşlar!", "12:05")
         )
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Background)
-            .padding(14.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(CardColor, RoundedCornerShape(22.dp))
-                .padding(18.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("🌍", fontSize = 30.sp)
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Text("GLOBAL CHAT", color = Gold, fontSize = 23.sp)
-                Text("Dünya ile bağlantıda kal", color = Color(0xFF527064), fontSize = 12.sp)
-            }
-        }
+    val primaryColor = when (selectedTheme) {
+        "Altın + Beyaz" -> Color(0xFFB58A32)
+        "Mavi + Beyaz" -> Color(0xFF1976D2)
+        else -> Green
+    }
 
-        Spacer(Modifier.height(14.dp))
+    val backgroundColor = LightBackground
 
-        Text(
-            "🟢  ${messages.size + 17} kişi çevrimiçi",
-            color = Color(0xFF80DDB0),
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(CardColor, RoundedCornerShape(16.dp))
-                .padding(16.dp)
-        )
+    val labels = when (selectedLanguage) {
+        "Türkmençe" -> listOf("Söhbet", "Profil", "Sazlamalar", "Habar ýaz...")
+        "English" -> listOf("Chat", "Profile", "Settings", "Write a message...")
+        "Русский" -> listOf("Чат", "Профиль", "Настройки", "Напишите сообщение...")
+        else -> listOf("Sohbet", "Profil", "Ayarlar", "Mesaj yaz...")
+    }
 
-        Spacer(Modifier.height(12.dp))
-
-        LazyColumn(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            items(messages) { item ->
+    MaterialTheme {
+        Scaffold(
+            containerColor = backgroundColor,
+            topBar = {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(CardColor, RoundedCornerShape(16.dp))
-                        .padding(13.dp)
+                        .background(primaryColor)
+                        .padding(18.dp)
                 ) {
-                    Text(item.user, color = Blue, fontSize = 14.sp)
-                    Spacer(Modifier.height(5.dp))
-                    Text(item.message, color = Color(0xFF19352A), fontSize = 16.sp)
+                    Text(
+                        "GLOBAL CHAT",
+                        color = Color.White,
+                        fontSize = 25.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "Connect the World",
+                        color = Color.White
+                    )
+                }
+            },
+            bottomBar = {
+                NavigationBar(
+                    containerColor = Color.White
+                ) {
+                    NavigationBarItem(
+                        selected = selectedTab == "chat",
+                        onClick = { selectedTab = "chat" },
+                        icon = { Text("💬") },
+                        label = { Text(labels[0]) }
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == "profile",
+                        onClick = { selectedTab = "profile" },
+                        icon = { Text("👤") },
+                        label = { Text(labels[1]) }
+                    )
+                    NavigationBarItem(
+                        selected = selectedTab == "settings",
+                        onClick = { selectedTab = "settings" },
+                        icon = { Text("⚙️") },
+                        label = { Text(labels[2]) }
+                    )
                 }
             }
-        }
+        ) { padding ->
+            when (selectedTab) {
+                "chat" -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .padding(16.dp)
+                    ) {
+                        Text(
+                            labels[0],
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.Bold
+                        )
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(CardColor, RoundedCornerShape(28.dp))
-                .padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextField(
-                value = message,
-                onValueChange = { message = it },
-                placeholder = { Text("Herkese yazın...") },
-                modifier = Modifier.weight(1f),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedTextColor = Color(0xFF19352A),
-                    unfocusedTextColor = Color(0xFF19352A)
-                )
-            )
+                        Spacer(Modifier.height(12.dp))
 
-            Button(
-                onClick = {
-                    if (message.isNotBlank()) {
-                        messages.add(ChatMessage("Ben", message.trim()))
-                        message = ""
+                        LazyColumn(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            items(messages) { msg ->
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = Color.White
+                                    ),
+                                    shape = RoundedCornerShape(14.dp)
+                                ) {
+                                    Column(Modifier.padding(14.dp)) {
+                                        Text(
+                                            msg.sender,
+                                            color = primaryColor,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(msg.message, color = Color(0xFF19352A))
+                                        Text(
+                                            msg.time,
+                                            fontSize = 11.sp,
+                                            color = Color.Gray
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            OutlinedTextField(
+                                value = messageText,
+                                onValueChange = { messageText = it },
+                                modifier = Modifier.weight(1f),
+                                placeholder = { Text(labels[3]) },
+                                singleLine = true
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Button(
+                                onClick = {
+                                    if (messageText.isNotBlank()) {
+                                        messages.add(
+                                            ChatMessage(
+                                                profileName,
+                                                messageText,
+                                                java.text.SimpleDateFormat(
+                                                    "HH:mm",
+                                                    java.util.Locale.getDefault()
+                                                ).format(java.util.Date())
+                                            )
+                                        )
+                                        messageText = ""
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = primaryColor
+                                )
+                            ) {
+                                Text("➤")
+                            }
+                        }
                     }
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = Blue),
-                shape = CircleShape
-            ) {
-                Text("➤", fontSize = 20.sp)
+                }
+
+                "profile" -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .padding(20.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Text("👤", fontSize = 65.sp)
+                        Text(
+                            labels[1],
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Spacer(Modifier.height(20.dp))
+
+                        OutlinedTextField(
+                            value = profileName,
+                            onValueChange = {
+                                profileName = it
+                            },
+                            label = { Text("Ad Soyad") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Spacer(Modifier.height(12.dp))
+
+                        Text(
+                            "Görev: $profileRole",
+                            fontSize = 16.sp,
+                            color = primaryColor
+                        )
+                    }
+                }
+
+                "settings" -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .padding(20.dp)
+                    ) {
+                        Text(
+                            labels[2],
+                            fontSize = 24.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+
+                        Spacer(Modifier.height(20.dp))
+
+                        Text("Dil Seçimi", fontWeight = FontWeight.Bold)
+
+                        listOf(
+                            "Türkçe",
+                            "Türkmençe",
+                            "English",
+                            "Русский"
+                        ).forEach { language ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        selectedLanguage = language
+                                    }
+                                    .padding(vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = selectedLanguage == language,
+                                    onClick = {
+                                        selectedLanguage = language
+                                    }
+                                )
+                                Text(language)
+                            }
+                        }
+
+                        Spacer(Modifier.height(15.dp))
+
+                        Text("Tema Seçimi", fontWeight = FontWeight.Bold)
+
+                        listOf(
+                            "Yeşil + Beyaz",
+                            "Altın + Beyaz",
+                            "Mavi + Beyaz"
+                        ).forEach { theme ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        selectedTheme = theme
+                                    }
+                                    .padding(vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                RadioButton(
+                                    selected = selectedTheme == theme,
+                                    onClick = {
+                                        selectedTheme = theme
+                                    }
+                                )
+                                Text(theme)
+                            }
+                        }
+                    }
+                }
             }
         }
     }
