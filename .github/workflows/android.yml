@@ -1,0 +1,32 @@
+name: GLOBAL CHAT Android Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository-ni ýüklä
+        uses: actions/checkout@v4
+
+      - name: Java 17 sazla
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK sazla
+        uses: android-actions/setup-android@v3
+
+      - name: APK ýygnamak
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: APK faýlyny sakla
+        uses: actions/upload-artifact@v4
+        with:
+          name: GLOBAL-CHAT-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
