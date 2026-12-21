@@ -17,10 +17,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Background = Color(0xFF080D1B)
-private val CardColor = Color(0xFF18263A)
-private val Blue = Color(0xFF368FE8)
-private val Gold = Color(0xFFD8B86A)
+private val Background = Color(0xFFF7F9F5)
+private val CardColor = Color(0xFFFFFFFF)
+private val Blue = Color(0xFF138653)
+private val Gold = Color(0xFF138653)
 
 data class ChatMessage(val user: String, val message: String)
 
@@ -60,7 +60,7 @@ fun GlobalChatApp() {
             Spacer(Modifier.width(12.dp))
             Column {
                 Text("GLOBAL CHAT", color = Gold, fontSize = 23.sp)
-                Text("Dünya ile bağlantıda kal", color = Color.LightGray, fontSize = 12.sp)
+                Text("Dünya ile bağlantıda kal", color = Color(0xFF527064), fontSize = 12.sp)
             }
         }
 
@@ -90,7 +90,7 @@ fun GlobalChatApp() {
                 ) {
                     Text(item.user, color = Blue, fontSize = 14.sp)
                     Spacer(Modifier.height(5.dp))
-                    Text(item.message, color = Color.White, fontSize = 16.sp)
+                    Text(item.message, color = Color(0xFF19352A), fontSize = 16.sp)
                 }
             }
         }
@@ -110,8 +110,8 @@ fun GlobalChatApp() {
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
                     unfocusedContainerColor = Color.Transparent,
-                    focusedTextColor = Color.White,
-                    unfocusedTextColor = Color.White
+                    focusedTextColor = Color(0xFF19352A),
+                    unfocusedTextColor = Color(0xFF19352A)
                 )
             )
 
