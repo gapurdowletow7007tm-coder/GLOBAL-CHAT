@@ -4,6 +4,12 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.CircleShape
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -48,6 +54,7 @@ fun GlobalChatApp() {
     var selectedLanguage by remember { mutableStateOf(prefs.getString("language", "Türkçe") ?: "Türkçe") }
     var selectedTheme by remember { mutableStateOf(prefs.getString("theme", "Yeşil + Beyaz") ?: "Yeşil + Beyaz") }
     var profileName by remember { mutableStateOf(prefs.getString("profile_name", "GLOBAL CHAT Kullanıcısı") ?: "GLOBAL CHAT Kullanıcısı") }
+    var profilePhoto by remember { mutableStateOf(prefs.getString("profile_photo", "") ?: "") }
     var profileRole by remember { mutableStateOf("Kullanıcı") }
     var messageText by remember { mutableStateOf("") }
 
@@ -56,6 +63,7 @@ fun GlobalChatApp() {
             .putString("language", selectedLanguage)
             .putString("theme", selectedTheme)
             .putString("profile_name", profileName)
+            .putString("profile_photo", profilePhoto)
             .apply()
     }
 
@@ -211,6 +219,14 @@ fun GlobalChatApp() {
                 }
 
                 "profile" -> {
+                    val photoPicker = rememberLauncherForActivityResult(
+                        contract = ActivityResultContracts.GetContent()
+                    ) { uri ->
+                        uri?.let {
+                            profilePhoto = it.toString()
+                            prefs.edit().putString("profile_photo", profilePhoto).apply()
+                        }
+                    }
                     Column(
                         modifier = Modifier
                             .fillMaxSize()
@@ -218,7 +234,12 @@ fun GlobalChatApp() {
                             .padding(20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("👤", fontSize = 65.sp)
+                        Button(
+                            onClick = { photoPicker.launch("image/*") },
+                            colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
+                        ) {
+                            Text(if (profilePhoto.isBlank()) "Fotoğraf Ekle" else "Fotoğrafı Değiştir")
+                        }
                         Text(
                             labels[1],
                             fontSize = 24.sp,
@@ -236,6 +257,13 @@ fun GlobalChatApp() {
                         )
 
                         Spacer(Modifier.height(12.dp))
+
+                        OutlinedTextField(
+                            value = profileRole,
+                            onValueChange = { profileRole = it },
+                            label = { Text("Görev") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
 
                         Text(
                             "Görev: $profileRole",
