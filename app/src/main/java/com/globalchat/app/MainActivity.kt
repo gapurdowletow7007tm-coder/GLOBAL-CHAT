@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -38,12 +39,25 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun GlobalChatApp() {
+    val context = LocalContext.current
+    val prefs = remember {
+        context.getSharedPreferences("global_chat_settings", android.content.Context.MODE_PRIVATE)
+    }
+
     var selectedTab by remember { mutableStateOf("chat") }
-    var selectedLanguage by remember { mutableStateOf("Türkçe") }
-    var selectedTheme by remember { mutableStateOf("Yeşil + Beyaz") }
-    var profileName by remember { mutableStateOf("GLOBAL CHAT Kullanıcısı") }
+    var selectedLanguage by remember { mutableStateOf(prefs.getString("language", "Türkçe") ?: "Türkçe") }
+    var selectedTheme by remember { mutableStateOf(prefs.getString("theme", "Yeşil + Beyaz") ?: "Yeşil + Beyaz") }
+    var profileName by remember { mutableStateOf(prefs.getString("profile_name", "GLOBAL CHAT Kullanıcısı") ?: "GLOBAL CHAT Kullanıcısı") }
     var profileRole by remember { mutableStateOf("Kullanıcı") }
     var messageText by remember { mutableStateOf("") }
+
+    LaunchedEffect(selectedLanguage, selectedTheme, profileName) {
+        prefs.edit()
+            .putString("language", selectedLanguage)
+            .putString("theme", selectedTheme)
+            .putString("profile_name", profileName)
+            .apply()
+    }
 
     val messages = remember {
         mutableStateListOf(
