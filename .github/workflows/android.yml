@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Repository-ni ýüklä
+      - name: Repository-ni yukle
         uses: actions/checkout@v4
 
       - name: Java 17 sazla
@@ -20,12 +20,14 @@ jobs:
           java-version: '17'
 
       - name: Android SDK sazla
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
-      - name: APK ýygnamak
+      - name: APK yygamak
         run: chmod +x gradlew && ./gradlew assembleDebug
 
-      - name: APK faýlyny sakla
+      - name: APK faylyn sakla
         uses: actions/upload-artifact@v4
         with:
           name: GLOBAL-CHAT-APK
